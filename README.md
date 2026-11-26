@@ -1,42 +1,57 @@
-# Scoop Bucket Template
+# Scoop bucket for KubeMemLens
 
-<!-- Uncomment the following line after replacing placeholders -->
-<!-- [![Tests](https://github.com/<username>/<bucketname>/actions/workflows/ci.yml/badge.svg)](https://github.com/<username>/<bucketname>/actions/workflows/ci.yml) [![Excavator](https://github.com/<username>/<bucketname>/actions/workflows/excavator.yml/badge.svg)](https://github.com/<username>/<bucketname>/actions/workflows/excavator.yml) -->
+[![Tests](https://github.com/danushkastanley/scoop-bucket/actions/workflows/ci.yml/badge.svg)](https://github.com/danushkastanley/scoop-bucket/actions/workflows/ci.yml) [![Install test](https://github.com/danushkastanley/scoop-bucket/actions/workflows/install-test.yml/badge.svg)](https://github.com/danushkastanley/scoop-bucket/actions/workflows/install-test.yml) [![Excavator](https://github.com/danushkastanley/scoop-bucket/actions/workflows/excavator.yml/badge.svg)](https://github.com/danushkastanley/scoop-bucket/actions/workflows/excavator.yml)
 
-Template bucket for [Scoop](https://scoop.sh), the Windows command-line installer.
+A [Scoop](https://scoop.sh) bucket for the `kubectl memlens` plugin from
+[KubeMemLens](https://github.com/danushkastanley/KubeMemLens). The plugin
+explains why Pod memory is high, using cgroup v2 evidence.
 
-## How do I use this template?
-
-1. Generate your own copy of this repository with the "Use this template"
-   button.
-2. Allow all GitHub Actions:
-   - Navigate to `Settings` - `Actions` - `General` - `Actions permissions`.
-   - Select `Allow all actions and reusable workflows`.
-   - Then `Save`.
-3. Workflow permissions:
-   - Navigate to `Settings` - `Actions` - `General` - `Workflow permissions`.
-   - Ensure `Read repository contents and packages permissions` is selected.
-   - Then `Save`.
-4. Document the bucket in `README.md`.
-5. Replace the placeholder repository string in `bin/auto-pr.ps1`.
-6. Create new manifests by copying `bucket/app-name.json.template` to
-   `bucket/<app-name>.json`.
-7. Commit and push changes.
-8. If you'd like your bucket to be indexed on `https://scoop.sh`, add the
-   topic `scoop-bucket` to your repository.
-
-## How do I install these manifests?
-
-After manifests have been committed and pushed, run the following:
+## Install
 
 ```pwsh
-scoop bucket add <bucketname> https://github.com/<username>/<bucketname>
-scoop install <bucketname>/<manifestname>
+scoop bucket add kubememlens https://github.com/danushkastanley/scoop-bucket
+scoop install kubememlens/kubectl-memlens
+kubectl memlens version
 ```
 
-## How do I contribute new manifests?
+Scoop puts `kubectl-memlens.exe` on your `PATH`, which is how `kubectl` finds
+the plugin. Windows on amd64 and arm64 are supported.
 
-To make a new manifest contribution, please read the [Contributing
-Guide](https://github.com/ScoopInstaller/.github/blob/main/.github/CONTRIBUTING.md)
-and [App Manifests](https://github.com/ScoopInstaller/Scoop/wiki/App-Manifests)
-wiki page.
+Full cgroup detail needs the KubeMemLens Helm chart in the cluster; see the
+[installation guide](https://github.com/danushkastanley/KubeMemLens/blob/main/docs/installation.md).
+Without the chart the plugin shows Metrics API working set only, which needs
+metrics-server.
+
+## Update and remove
+
+```pwsh
+scoop update kubectl-memlens
+scoop uninstall kubectl-memlens
+```
+
+## How the manifest stays current
+
+The manifest points at the Windows archives of a KubeMemLens GitHub release and
+pins their SHA-256 hashes. Scoop checks the hash of what it downloads before it
+installs.
+
+The `Excavator` workflow runs every four hours. When KubeMemLens publishes a new
+stable release it rewrites the manifest: the version, the two archive addresses,
+and the hashes, which it reads from that release's `checksums.txt`. It uses only
+this repository's own workflow token.
+
+The `Install test` workflow installs the plugin on a Windows runner from the
+manifest in this repository and checks that it reports the manifest's version.
+It also runs the update with the current version and fails if the result
+differs from the committed manifest, so a change to the release's file names or
+checksum list is caught here.
+
+Scoop verifies the archive hash only. To check the release signature and
+provenance as well, follow the verification steps in the
+[KubeMemLens README](https://github.com/danushkastanley/KubeMemLens/blob/main/README.md).
+
+## Report a problem
+
+For a wrong hash or a failed install, open an issue in this repository. For
+anything about the plugin itself, use the
+[KubeMemLens issues](https://github.com/danushkastanley/KubeMemLens/issues).

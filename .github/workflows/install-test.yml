@@ -1,0 +1,52 @@
+name: Install test
+
+# Installs the plugin from this checkout on a Windows runner, then checks that
+# the update Excavator would run rebuilds the committed manifest.
+on:
+  push:
+    branches:
+      - 'master'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Install and autoupdate
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Scoop
+        run: |
+          Invoke-Expression "& {$(Invoke-RestMethod -Uri https://get.scoop.sh)} -RunAsAdmin"
+          Join-Path $env:USERPROFILE 'scoop\shims' | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+      - name: Install the plugin from this checkout
+        run: |
+          $manifest = Convert-Path '.\bucket\kubectl-memlens.json'
+          scoop install $manifest
+          $expected = (Get-Content $manifest -Raw | ConvertFrom-Json).version
+          $reported = (kubectl-memlens version | Out-String).Trim()
+          Write-Host "kubectl-memlens version: $reported"
+          if ($LASTEXITCODE -ne 0 -or $reported -notmatch "version=v?$([regex]::Escape($expected))(\s|$)") {
+            throw "kubectl-memlens version printed '$reported'; the manifest installs version $expected"
+          }
+      - name: Autoupdate rebuilds the committed manifest
+        run: |
+          $manifest = Convert-Path '.\bucket\kubectl-memlens.json'
+          $before = Get-Content $manifest -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 10
+          $env:SCOOP_HOME = Convert-Path (scoop prefix scoop)
+          .\bin\checkver.ps1 -App kubectl-memlens -ForceUpdate
+          $after = Get-Content $manifest -Raw | ConvertFrom-Json | ConvertTo-Json -Depth 10
+          if ($before -ne $after) {
+            git --no-pager diff -- bucket/kubectl-memlens.json
+            throw 'autoupdate produced a manifest that differs from the committed one: the archive address template or the checksum lookup no longer matches the release'
+          }
