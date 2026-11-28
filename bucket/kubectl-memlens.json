@@ -1,5 +1,5 @@
 {
-    "version": "1.0.5",
+    "version": "1.0.6",
     "description": "kubectl plugin that explains why Pod memory is high, using cgroup v2 evidence",
     "homepage": "https://github.com/danushkastanley/KubeMemLens",
     "license": "Apache-2.0",
@@ -11,12 +11,12 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/danushkastanley/KubeMemLens/releases/download/v1.0.5/kube-memlens_1.0.5_windows_amd64.zip",
-            "hash": "9577b9955b329358a92544377f161081a6d0c02f0ad9e5d493e1edabeca3e626"
+            "url": "https://github.com/danushkastanley/KubeMemLens/releases/download/v1.0.6/kube-memlens_1.0.6_windows_amd64.zip",
+            "hash": "70edbf628b0dd6746a5c3c2e4b00dc31bfc3a7c927535d067560fcf747876be4"
         },
         "arm64": {
-            "url": "https://github.com/danushkastanley/KubeMemLens/releases/download/v1.0.5/kube-memlens_1.0.5_windows_arm64.zip",
-            "hash": "318c7fbe2e516ddbe861b7e8686b11198200c1fa196e0f790c5a5d761b84868c"
+            "url": "https://github.com/danushkastanley/KubeMemLens/releases/download/v1.0.6/kube-memlens_1.0.6_windows_arm64.zip",
+            "hash": "e4e8b28d8fb1572042292acdebc47836fbbfd3e864b0d691e8d8867a2b6ccbd9"
         }
     },
     "bin": "kubectl-memlens.exe",
